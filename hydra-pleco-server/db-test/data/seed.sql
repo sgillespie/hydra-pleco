@@ -19,3 +19,19 @@ insert into JobsetEvals
 values
   (1, 1, 1700000000, 2, 3, 1, 'deadbeef', 5, 5, 'github:sgillespie/hydra-pleco'),
   (2, 1, 1700000600, 1, 2, 0, 'cafebabe', null, null, null);
+
+insert into Builds 
+  (id, finished, timestamp, jobset_id, job, drvpath, system)
+values 
+  (
+    1,
+    0,
+    1700001000,
+    1,
+    'x86_64-linux.packages.hydra-pleco-server:exe:hydra-pleco',
+    '/nix/store/hbsksb5m05vgcw206xl83rh6j7zmry54-hydra-pleco-server-exe-hydra-pleco-0.1.0.0.drv',
+    'x86_64-linux'
+  );
+
+insert into JobsetEvalMembers (eval, build, isnew) 
+values (1, 1, 1);

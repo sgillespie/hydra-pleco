@@ -138,6 +138,7 @@ data ProblemType
   = NoSuchProject
   | NoSuchJobset
   | NoSuchEval
+  | NoSuchBuild
   deriving stock (Bounded, Eq, Enum, Ord, Show)
 
 -- | Renders a 'ProblemType' as a URI reference.
@@ -145,6 +146,7 @@ problemTypeUri :: ProblemType -> URI
 problemTypeUri NoSuchProject = nullURI {uriPath = "/problems/no-such-project"}
 problemTypeUri NoSuchJobset = nullURI {uriPath = "/problems/no-such-jobset"}
 problemTypeUri NoSuchEval = nullURI {uriPath = "/problems/no-such-eval"}
+problemTypeUri NoSuchBuild = nullURI {uriPath = "/problems/no-such-build"}
 
 -- | Renders the title of a 'ProblemType'. RFC-9457 specifies that it SHOULD NOT change
 -- from occurence to occurence of the problem.
@@ -152,6 +154,7 @@ problemTypeTitle :: ProblemType -> Text
 problemTypeTitle NoSuchProject = "No such project"
 problemTypeTitle NoSuchJobset = "No such jobset"
 problemTypeTitle NoSuchEval = "No such eval"
+problemTypeTitle NoSuchBuild = "No such build"
 
 -- | Parse a 'ProblemType' from a URI reference, if it matches one we know.
 parseProblemType :: URI -> Maybe ProblemType

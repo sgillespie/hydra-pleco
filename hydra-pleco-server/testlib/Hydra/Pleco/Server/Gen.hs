@@ -1,12 +1,17 @@
 module Hydra.Pleco.Server.Gen
   ( project,
     jobsetEval,
+    jobsetEvalId,
+    build,
+    buildId,
     hydraNotification,
   ) where
 
 import Hydra.Pleco.Api.Gen qualified as ApiGen
 import Hydra.Pleco.Server.DB.Hydra
-  ( HydraNotification (..),
+  ( Build (..),
+    BuildId (..),
+    HydraNotification (..),
     JobsetEval (..),
     JobsetEvalId (..),
     JobsetId (..),
@@ -73,6 +78,65 @@ jobsetEval = do
         jseFlake = flake
       }
 
+build :: Gen (Build Result)
+build = do
+  id' <- buildId
+  isFinished <- Gen.bool
+  jobsetId' <- jobsetId
+  jobName <- ApiGen.title
+  nixName <- Gen.maybe ApiGen.title
+  description <- Gen.maybe ApiGen.title
+  drvPath <- toString <$> ApiGen.title
+  system <- ApiGen.title
+  license <- Gen.maybe ApiGen.title
+  homepage <- Gen.maybe ApiGen.title
+  maintainers <- Gen.maybe ApiGen.title
+  maxSilent <- genId
+  timeout <- genId
+  isChannel <- Gen.bool
+  isCurrent <- Gen.bool
+  priority <- genId
+  globalPriority <- genId
+  startTime <- Gen.maybe genId
+  stopTime <- Gen.maybe genId
+  isCachedBuild <- Gen.maybe Gen.bool
+  buildStatus <- Gen.maybe genId
+  size <- Gen.maybe genId
+  closureSize <- Gen.maybe genId
+  releaseName <- Gen.maybe ApiGen.title
+  keep <- genId
+  pendingSince <- Gen.maybe genId
+
+  pure
+    Build
+      { bldId = id',
+        bldIsFinished = isFinished,
+        bldJobsetId = jobsetId',
+        bldJobName = jobName,
+        bldNixName = nixName,
+        bldDescription = description,
+        bldDrvPath = toText drvPath,
+        bldSystem = system,
+        bldLicense = license,
+        bldHomepage = homepage,
+        bldMaintainers = maintainers,
+        bldMaxSilent = maxSilent,
+        bldTimeout = timeout,
+        bldIsChannel = isChannel,
+        bldIsCurrent = isCurrent,
+        bldPriority = priority,
+        bldGlobalPriority = globalPriority,
+        bldStartTime = startTime,
+        bldStopTime = stopTime,
+        bldIsCachedBuild = isCachedBuild,
+        bldBuildStatus = buildStatus,
+        bldSize = size,
+        bldClosureSize = closureSize,
+        bldReleaseName = releaseName,
+        bldKeep = keep,
+        bldNotificationPendingSince = pendingSince
+      }
+
 hydraNotification :: Gen HydraNotification
 hydraNotification =
   Gen.choice
@@ -87,6 +151,9 @@ jobsetId = JobsetId <$> genId
 
 jobsetEvalId :: Gen JobsetEvalId
 jobsetEvalId = JobsetEvalId <$> genId
+
+buildId :: Gen BuildId
+buildId = BuildId <$> genId
 
 genId :: Gen Int64
 genId = Gen.int64 (Range.linear 0 maxBound)

@@ -4,10 +4,12 @@ module Hydra.Pleco.Server.Error
     noSuchProjectError,
     noSuchJobsetError,
     noSuchEvalError,
+    noSuchBuildError,
   ) where
 
 import Hydra.Pleco.Api
-  ( EvalId (..),
+  ( BuildId (..),
+    EvalId (..),
     JobsetId (..),
     ProblemDetails (..),
     ProblemJSON,
@@ -38,6 +40,7 @@ problemTypeServerErr :: ProblemType -> ServerError
 problemTypeServerErr NoSuchProject = err404
 problemTypeServerErr NoSuchJobset = err404
 problemTypeServerErr NoSuchEval = err404
+problemTypeServerErr NoSuchBuild = err404
 
 noSuchProjectError :: ProjectId -> ServerError
 noSuchProjectError (ProjectId project) =
@@ -50,6 +53,10 @@ noSuchJobsetError (JobsetId jobset) =
 noSuchEvalError :: EvalId -> ServerError
 noSuchEvalError (EvalId eval) =
   serverError NoSuchEval $ "Eval `" <> show eval <> "' does not exist"
+
+noSuchBuildError :: BuildId -> ServerError
+noSuchBuildError (BuildId buildId) =
+  serverError NoSuchBuild $ "Build `" <> show buildId <> "' does not exist"
 
 serverError :: ProblemType -> Text -> ServerError
 serverError problemTy detailText =

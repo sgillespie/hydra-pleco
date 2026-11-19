@@ -90,15 +90,15 @@ jobsetEvent = do
 eventType :: Gen EventType
 eventType =
   Gen.element
-    [ EvalStarted,
-      EvalAdded,
-      EvalCached,
-      EvalFailed,
-      BuildQueued,
-      CachedBuildQueued,
-      BuildStarted,
-      BuildFinished,
-      CachedBuildFinished
+    [ EventEvalStarted,
+      EventEvalAdded,
+      EventEvalCached,
+      EventEvalFailed,
+      EventBuildQueued,
+      EventCachedBuildQueued,
+      EventBuildStarted,
+      EventBuildFinished,
+      EventCachedBuildFinished
     ]
 
 project :: Gen Project

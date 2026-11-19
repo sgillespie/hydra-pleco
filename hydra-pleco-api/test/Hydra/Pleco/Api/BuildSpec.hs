@@ -1,6 +1,6 @@
 module Hydra.Pleco.Api.BuildSpec (spec) where
 
-import qualified Hydra.Pleco.Api.Gen as Gen
+import Hydra.Pleco.Api.Gen qualified as Gen
 
 import Data.Aeson qualified as Aeson
 import Data.OpenApi.Schema.Validation (validateToJSON)
@@ -9,7 +9,7 @@ import Test.Hspec (Spec, describe, it)
 import Test.Hspec.Hedgehog (hedgehog, tripping)
 
 spec :: Spec
-spec = 
+spec =
   describe "Hydra.Pleco.Api.Build" $ do
     describe "Build" $ do
       it "round-trips through Aeson" $
@@ -17,7 +17,7 @@ spec =
           build <- forAll Gen.build
           tripping build Aeson.encode Aeson.eitherDecode
 
-      it "toJSON and toEncoding matches" $ 
+      it "toJSON and toEncoding matches" $
         hedgehog $ do
           build <- forAll Gen.build
           Aeson.decode (Aeson.encode build) === Just (Aeson.toJSON build)
@@ -33,7 +33,7 @@ spec =
           build <- forAll Gen.buildStatus
           tripping build Aeson.encode Aeson.eitherDecode
 
-      it "toJSON and toEncoding matches" $ 
+      it "toJSON and toEncoding matches" $
         hedgehog $ do
           build <- forAll Gen.buildStatus
           Aeson.decode (Aeson.encode build) === Just (Aeson.toJSON build)

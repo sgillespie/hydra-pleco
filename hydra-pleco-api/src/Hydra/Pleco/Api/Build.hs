@@ -6,11 +6,11 @@ module Hydra.Pleco.Api.Build
 
 import Data.Aeson (FromJSON, ToJSON, (.:), (.=))
 import Data.Aeson qualified as Aeson
+import Data.HashMap.Strict.InsOrd.Compat qualified as InsOrd
 import Data.OpenApi (ToParamSchema, ToSchema (..))
 import Data.OpenApi qualified as OpenApi
 import Optics ((.~), (?~))
-import Servant.API (ToHttpApiData)
-import qualified Data.HashMap.Strict.InsOrd.Compat as InsOrd
+import Servant.API (FromHttpApiData, ToHttpApiData)
 
 data Build = Build
   { bldId :: BuildId,
@@ -25,16 +25,29 @@ data Build = Build
 
 newtype BuildId = BuildId {unBuildId :: Int}
   deriving stock (Eq, Generic, Ord, Show)
-  deriving newtype (ToJSON, FromJSON, ToHttpApiData, ToParamSchema, ToSchema)
+  deriving newtype
+    ( ToJSON,
+      FromJSON,
+      FromHttpApiData,
+      ToHttpApiData,
+      ToParamSchema,
+      ToSchema
+    )
 
 data BuildStatus
-  = BuildSucceeded
+  = BuildQueued
+  | BuildSucceeded
   | BuildFailed
   | BuildDepFailed
   | BuildAborted
   | BuildCancelled
   | BuildFailedWithOutput
   | BuildTimedOut
+  | BuildUnsupportedSystem
+  | BuildLogLimitExceeded
+  | BuildNarSizeLimitExceeded
+  | BuildNotDeterministic
+  | BuildUnknown
   deriving stock (Bounded, Eq, Enum, Show, Generic)
 
 instance ToJSON Build where
@@ -93,7 +106,7 @@ instance ToSchema Build where
               ("drv_path", OpenApi.toSchemaRef @FilePath Proxy),
               ("status", statusSchema)
             ]
-        required = 
+        required =
           [ "id",
             "job",
             "system",
@@ -109,6 +122,7 @@ instance ToSchema Build where
           & #type ?~ OpenApi.OpenApiObject
 
 instance ToJSON BuildStatus where
+  toJSON BuildQueued = "QUEUED"
   toJSON BuildSucceeded = "SUCCEEDED"
   toJSON BuildFailed = "FAILED"
   toJSON BuildDepFailed = "DEPENDENCY_FAILED"
@@ -116,9 +130,15 @@ instance ToJSON BuildStatus where
   toJSON BuildCancelled = "CANCELLED"
   toJSON BuildFailedWithOutput = "FAILED_WITH_OUTPUT"
   toJSON BuildTimedOut = "TIMED_OUT"
+  toJSON BuildUnsupportedSystem = "UNSUPPORTED_SYSTEM"
+  toJSON BuildLogLimitExceeded = "LOG_LIMIT_EXCEEDED"
+  toJSON BuildNarSizeLimitExceeded = "NAR_SIZE_LIMIT_EXCEEDED"
+  toJSON BuildNotDeterministic = "NOT_DETERMINISTIC"
+  toJSON BuildUnknown = "UNKNOWN"
 
 instance FromJSON BuildStatus where
   parseJSON = Aeson.withText "BuildStatus" $ \case
+    "QUEUED" -> pure BuildQueued
     "SUCCEEDED" -> pure BuildSucceeded
     "FAILED" -> pure BuildFailed
     "DEPENDENCY_FAILED" -> pure BuildDepFailed
@@ -126,6 +146,11 @@ instance FromJSON BuildStatus where
     "CANCELLED" -> pure BuildCancelled
     "FAILED_WITH_OUTPUT" -> pure BuildFailedWithOutput
     "TIMED_OUT" -> pure BuildTimedOut
+    "UNSUPPORTED_SYSTEM" -> pure BuildUnsupportedSystem
+    "LOG_LIMIT_EXCEEDED" -> pure BuildLogLimitExceeded
+    "NAR_SIZE_LIMIT_EXCEEDED" -> pure BuildNarSizeLimitExceeded
+    "NOT_DETERMINISTIC" -> pure BuildNotDeterministic
+    "UNKNOWN" -> pure BuildUnknown
     e -> fail (toString e)
 
 instance ToSchema BuildStatus where

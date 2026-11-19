@@ -30,7 +30,7 @@ hydraNotificationJobsetId (HydraEvalCached jobset _) = jobset
 hydraNotificationJobsetId (HydraEvalFailed jobset) = jobset
 
 hydraNotificationToEventType :: HydraNotification -> EventType
-hydraNotificationToEventType (HydraEvalAdded _ _) = EvalAdded
-hydraNotificationToEventType (HydraEvalStarted _) = EvalStarted
-hydraNotificationToEventType (HydraEvalCached _ _) = EvalCached
-hydraNotificationToEventType (HydraEvalFailed _) = EvalFailed
+hydraNotificationToEventType (HydraEvalAdded _ _) = EventEvalAdded
+hydraNotificationToEventType (HydraEvalStarted _) = EventEvalStarted
+hydraNotificationToEventType (HydraEvalCached _ _) = EventEvalCached
+hydraNotificationToEventType (HydraEvalFailed _) = EventEvalFailed

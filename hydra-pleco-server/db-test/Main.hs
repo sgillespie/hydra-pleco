@@ -1,5 +1,6 @@
 module Main (main) where
 
+import Hydra.Pleco.Server.Handlers.BuildsSpec qualified as BuildsSpec
 import Hydra.Pleco.Server.Handlers.EvalsSpec qualified as EvalsSpec
 import Hydra.Pleco.Server.Handlers.JobsetsSpec qualified as JobsetsSpec
 import Hydra.Pleco.Server.Handlers.ProjectsSpec qualified as ProjectsSpec
@@ -18,6 +19,7 @@ main = do
       ProjectsSpec.spec
       JobsetsSpec.spec
       EvalsSpec.spec
+      BuildsSpec.spec
       WebhookSpec.spec
 
 withDb :: ((Text, Pool) -> IO ()) -> IO ()

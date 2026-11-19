@@ -4,10 +4,15 @@ module Hydra.Pleco.Server.DB.Hydra
     JobsetId (..),
     JobsetEval (..),
     JobsetEvalId (..),
+    JobsetEvalMember (..),
+    Build (..),
+    BuildId (..),
     HydraNotification (..),
     projectSchema,
     jobsetSchema,
     jobsetEvalSchema,
+    jobsetEvalMemberSchema,
+    buildSchema,
     eachProject,
     projectByName,
     jobsetById,
@@ -15,6 +20,8 @@ module Hydra.Pleco.Server.DB.Hydra
     jobsetsByProjectAndName,
     jobsetEvalById,
     jobsetEvalsByJobset,
+    buildsByJobsetEval,
+    buildById,
     hydraNotifyChannels,
     parseHydraNotification,
     renderHydraNotification,
@@ -171,6 +178,98 @@ jobsetEvalSchema = Rel8.TableSchema {name = "jobsetevals", columns = columnSchem
           jseFlake = "flake"
         }
 
+data Build f = Build
+  { bldId :: Column f BuildId,
+    bldIsFinished :: Column f Bool,
+    bldJobsetId :: Column f JobsetId,
+    bldJobName :: Column f Text,
+    bldNixName :: Column f (Maybe Text),
+    bldDescription :: Column f (Maybe Text),
+    bldDrvPath :: Column f Text,
+    bldSystem :: Column f Text,
+    bldLicense :: Column f (Maybe Text),
+    bldHomepage :: Column f (Maybe Text),
+    bldMaintainers :: Column f (Maybe Text),
+    bldMaxSilent :: Column f Int64,
+    bldTimeout :: Column f Int64,
+    bldIsChannel :: Column f Bool,
+    bldIsCurrent :: Column f Bool,
+    bldPriority :: Column f Int64,
+    bldGlobalPriority :: Column f Int64,
+    bldStartTime :: Column f (Maybe Int64),
+    bldStopTime :: Column f (Maybe Int64),
+    bldIsCachedBuild :: Column f (Maybe Bool),
+    bldBuildStatus :: Column f (Maybe Int64),
+    bldSize :: Column f (Maybe Int64),
+    bldClosureSize :: Column f (Maybe Int64),
+    bldReleaseName :: Column f (Maybe Text),
+    bldKeep :: Column f Int64,
+    bldNotificationPendingSince :: Column f (Maybe Int64)
+  }
+  deriving stock (Generic)
+  deriving anyclass (Rel8able)
+
+deriving stock instance (f ~ Result) => Eq (Build f)
+deriving stock instance (f ~ Result) => Show (Build f)
+
+buildSchema :: TableSchema (Build Name)
+buildSchema = Rel8.TableSchema {name = "builds", columns = columnSchema}
+  where
+    columnSchema =
+      Build
+        { bldId = "id",
+          bldIsFinished = "finished",
+          bldJobsetId = "jobset_id",
+          bldJobName = "job",
+          bldNixName = "nixname",
+          bldDescription = "description",
+          bldDrvPath = "drvpath",
+          bldSystem = "system",
+          bldLicense = "license",
+          bldHomepage = "homepage",
+          bldMaintainers = "maintainers",
+          bldMaxSilent = "maxsilent",
+          bldTimeout = "timeout",
+          bldIsChannel = "ischannel",
+          bldIsCurrent = "iscurrent",
+          bldPriority = "priority",
+          bldGlobalPriority = "globalpriority",
+          bldStartTime = "starttime",
+          bldStopTime = "stoptime",
+          bldIsCachedBuild = "iscachedbuild",
+          bldBuildStatus = "buildstatus",
+          bldSize = "size",
+          bldClosureSize = "closuresize",
+          bldReleaseName = "releasename",
+          bldKeep = "keep",
+          bldNotificationPendingSince = "notificationpendingsince"
+        }
+
+data JobsetEvalMember f = JobsetEvalMember
+  { jemEvalId :: Column f JobsetEvalId,
+    jemBuildId :: Column f BuildId,
+    jemIsNew :: Column f Bool
+  }
+  deriving stock (Generic)
+  deriving anyclass (Rel8able)
+
+deriving stock instance (f ~ Result) => Eq (JobsetEvalMember f)
+deriving stock instance (f ~ Result) => Show (JobsetEvalMember f)
+
+jobsetEvalMemberSchema :: TableSchema (JobsetEvalMember Name)
+jobsetEvalMemberSchema =
+  Rel8.TableSchema
+    { name = "jobsetevalmembers",
+      columns = columnSchema
+    }
+  where
+    columnSchema =
+      JobsetEvalMember
+        { jemEvalId = "eval",
+          jemBuildId = "build",
+          jemIsNew = "isnew"
+        }
+
 data HydraNotification
   = HydraEvalAdded JobsetId JobsetEvalId
   | HydraEvalStarted JobsetId
@@ -183,6 +282,10 @@ newtype JobsetId = JobsetId {unJobsetId :: Int64}
   deriving newtype (DBEq, DBType)
 
 newtype JobsetEvalId = JobsetEvalId {unJobsetEvalId :: Int64}
+  deriving stock (Eq, Read, Show)
+  deriving newtype (DBEq, DBType)
+
+newtype BuildId = BuildId {unBuildId :: Int64}
   deriving stock (Eq, Read, Show)
   deriving newtype (DBEq, DBType)
 
@@ -242,6 +345,26 @@ jobsetEvalsByJobset jobsetId =
       Rel8.where_ $ jseJobsetId evals ==. Rel8.lit jobsetId
 
       pure evals
+
+buildsByJobsetEval :: JobsetEvalId -> Statement () [Build Result]
+buildsByJobsetEval evalId =
+  Rel8.run $
+    Rel8.select $ do
+      members <- Rel8.each jobsetEvalMemberSchema
+      builds <- Rel8.each buildSchema
+      Rel8.where_ $ jemBuildId members ==. bldId builds
+
+      Rel8.where_ $ jemEvalId members ==. Rel8.lit evalId
+
+      pure builds
+
+buildById :: BuildId -> Statement () (Maybe (Build Result))
+buildById buildId =
+  Rel8.runMaybe $
+    Rel8.select $ do
+      builds <- Rel8.each buildSchema
+      Rel8.where_ $ bldId builds ==. Rel8.lit buildId
+      pure builds
 
 hydraNotifyChannels :: [Text]
 hydraNotifyChannels =

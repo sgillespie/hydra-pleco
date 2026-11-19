@@ -49,7 +49,7 @@ spec = describe "Hydra.Pleco.Server.Handlers.Webhook" $ do
           ev <- notifyUntilDelivered pool received
           ev
             `shouldBe` JobsetEvent
-              { jeEventType = EvalAdded,
+              { jeEventType = EventEvalAdded,
                 jeProject = ProjectId "pleco",
                 jeJobset = JobsetName "main"
               }
@@ -73,7 +73,7 @@ spec = describe "Hydra.Pleco.Server.Handlers.Webhook" $ do
 event :: JobsetEvent
 event =
   JobsetEvent
-    { jeEventType = EvalAdded,
+    { jeEventType = EventEvalAdded,
       jeProject = ProjectId "pleco",
       jeJobset = JobsetName "main"
     }

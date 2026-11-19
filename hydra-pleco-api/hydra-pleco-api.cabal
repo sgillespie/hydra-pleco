@@ -95,8 +95,8 @@ test-suite tests
   hs-source-dirs: test
   main-is: Main.hs
   other-modules:
-    Hydra.Pleco.Api.OpenApiSpec
     Hydra.Pleco.Api.BuildSpec
+    Hydra.Pleco.Api.OpenApiSpec
     Hydra.Pleco.ApiSpec
 
   build-depends:

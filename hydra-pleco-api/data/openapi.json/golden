@@ -77,13 +77,19 @@
             },
             "BuildStatus": {
                 "enum": [
+                    "QUEUED",
                     "SUCCEEDED",
                     "FAILED",
                     "DEPENDENCY_FAILED",
                     "ABORTED",
                     "CANCELLED",
                     "FAILED_WITH_OUTPUT",
-                    "TIMED_OUT"
+                    "TIMED_OUT",
+                    "UNSUPPORTED_SYSTEM",
+                    "LOG_LIMIT_EXCEEDED",
+                    "NAR_SIZE_LIMIT_EXCEEDED",
+                    "NOT_DETERMINISTIC",
+                    "UNKNOWN"
                 ],
                 "type": "string"
             },

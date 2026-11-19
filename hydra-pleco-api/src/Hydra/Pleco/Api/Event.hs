@@ -82,15 +82,15 @@ instance FromJSON JobsetEvent where
         }
 
 data EventType
-  = EvalStarted
-  | EvalAdded
-  | EvalCached
-  | EvalFailed
-  | BuildQueued
-  | CachedBuildQueued
-  | BuildStarted
-  | BuildFinished
-  | CachedBuildFinished
+  = EventEvalStarted
+  | EventEvalAdded
+  | EventEvalCached
+  | EventEvalFailed
+  | EventBuildQueued
+  | EventCachedBuildQueued
+  | EventBuildStarted
+  | EventBuildFinished
+  | EventCachedBuildFinished
   deriving stock (Bounded, Eq, Enum, Ord, Show, Generic)
 
 instance ToSchema EventType where
@@ -102,25 +102,25 @@ instance ToSchema EventType where
           & #type ?~ OpenApi.OpenApiString
 
 instance ToJSON EventType where
-  toJSON EvalStarted = "eval_started"
-  toJSON EvalAdded = "eval_added"
-  toJSON EvalCached = "eval_cached"
-  toJSON EvalFailed = "eval_failed"
-  toJSON BuildQueued = "build_queued"
-  toJSON CachedBuildQueued = "cached_build_queued"
-  toJSON BuildStarted = "build_started"
-  toJSON BuildFinished = "build_finished"
-  toJSON CachedBuildFinished = "cached_build_finished"
+  toJSON EventEvalStarted = "eval_started"
+  toJSON EventEvalAdded = "eval_added"
+  toJSON EventEvalCached = "eval_cached"
+  toJSON EventEvalFailed = "eval_failed"
+  toJSON EventBuildQueued = "build_queued"
+  toJSON EventCachedBuildQueued = "cached_build_queued"
+  toJSON EventBuildStarted = "build_started"
+  toJSON EventBuildFinished = "build_finished"
+  toJSON EventCachedBuildFinished = "cached_build_finished"
 
 instance FromJSON EventType where
   parseJSON = Aeson.withText "EventType" $ \case
-    "eval_started" -> pure EvalStarted
-    "eval_added" -> pure EvalAdded
-    "eval_cached" -> pure EvalCached
-    "eval_failed" -> pure EvalFailed
-    "build_queued" -> pure BuildQueued
-    "cached_build_queued" -> pure CachedBuildQueued
-    "build_started" -> pure BuildStarted
-    "build_finished" -> pure BuildFinished
-    "cached_build_finished" -> pure CachedBuildFinished
+    "eval_started" -> pure EventEvalStarted
+    "eval_added" -> pure EventEvalAdded
+    "eval_cached" -> pure EventEvalCached
+    "eval_failed" -> pure EventEvalFailed
+    "build_queued" -> pure EventBuildQueued
+    "cached_build_queued" -> pure EventCachedBuildQueued
+    "build_started" -> pure EventBuildStarted
+    "build_finished" -> pure EventBuildFinished
+    "cached_build_finished" -> pure EventCachedBuildFinished
     e -> fail (toString e)

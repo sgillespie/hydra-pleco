@@ -99,15 +99,15 @@ spec = do
 
   describe "EventType" $ do
     let eventTypes =
-          [ (EvalStarted, "eval_started"),
-            (EvalAdded, "eval_added"),
-            (EvalCached, "eval_cached"),
-            (EvalFailed, "eval_failed"),
-            (BuildQueued, "build_queued"),
-            (CachedBuildQueued, "cached_build_queued"),
-            (BuildStarted, "build_started"),
-            (BuildFinished, "build_finished"),
-            (CachedBuildFinished, "cached_build_finished")
+          [ (EventEvalStarted, "eval_started"),
+            (EventEvalAdded, "eval_added"),
+            (EventEvalCached, "eval_cached"),
+            (EventEvalFailed, "eval_failed"),
+            (EventBuildQueued, "build_queued"),
+            (EventCachedBuildQueued, "cached_build_queued"),
+            (EventBuildStarted, "build_started"),
+            (EventBuildFinished, "build_finished"),
+            (EventCachedBuildFinished, "cached_build_finished")
           ]
 
     it "round-trips through Aeson" $
