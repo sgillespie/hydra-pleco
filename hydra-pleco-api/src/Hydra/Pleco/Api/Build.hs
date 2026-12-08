@@ -2,6 +2,8 @@ module Hydra.Pleco.Api.Build
   ( Build (..),
     BuildId (..),
     BuildStatus (..),
+    prettyBuildStatus,
+    parseBuildStatus,
   ) where
 
 import Data.Aeson (FromJSON, ToJSON, (.:), (.=))
@@ -122,36 +124,10 @@ instance ToSchema Build where
           & #type ?~ OpenApi.OpenApiObject
 
 instance ToJSON BuildStatus where
-  toJSON BuildQueued = "QUEUED"
-  toJSON BuildSucceeded = "SUCCEEDED"
-  toJSON BuildFailed = "FAILED"
-  toJSON BuildDepFailed = "DEPENDENCY_FAILED"
-  toJSON BuildAborted = "ABORTED"
-  toJSON BuildCancelled = "CANCELLED"
-  toJSON BuildFailedWithOutput = "FAILED_WITH_OUTPUT"
-  toJSON BuildTimedOut = "TIMED_OUT"
-  toJSON BuildUnsupportedSystem = "UNSUPPORTED_SYSTEM"
-  toJSON BuildLogLimitExceeded = "LOG_LIMIT_EXCEEDED"
-  toJSON BuildNarSizeLimitExceeded = "NAR_SIZE_LIMIT_EXCEEDED"
-  toJSON BuildNotDeterministic = "NOT_DETERMINISTIC"
-  toJSON BuildUnknown = "UNKNOWN"
+  toJSON = Aeson.String . prettyBuildStatus
 
 instance FromJSON BuildStatus where
-  parseJSON = Aeson.withText "BuildStatus" $ \case
-    "QUEUED" -> pure BuildQueued
-    "SUCCEEDED" -> pure BuildSucceeded
-    "FAILED" -> pure BuildFailed
-    "DEPENDENCY_FAILED" -> pure BuildDepFailed
-    "ABORTED" -> pure BuildAborted
-    "CANCELLED" -> pure BuildCancelled
-    "FAILED_WITH_OUTPUT" -> pure BuildFailedWithOutput
-    "TIMED_OUT" -> pure BuildTimedOut
-    "UNSUPPORTED_SYSTEM" -> pure BuildUnsupportedSystem
-    "LOG_LIMIT_EXCEEDED" -> pure BuildLogLimitExceeded
-    "NAR_SIZE_LIMIT_EXCEEDED" -> pure BuildNarSizeLimitExceeded
-    "NOT_DETERMINISTIC" -> pure BuildNotDeterministic
-    "UNKNOWN" -> pure BuildUnknown
-    e -> fail (toString e)
+  parseJSON = Aeson.withText "BuildStatus" parseBuildStatus
 
 instance ToSchema BuildStatus where
   declareNamedSchema _ =
@@ -160,3 +136,34 @@ instance ToSchema BuildStatus where
         mempty
           & #enum ?~ map Aeson.toJSON (universe @BuildStatus)
           & #type ?~ OpenApi.OpenApiString
+
+parseBuildStatus :: (MonadFail m) => Text -> m BuildStatus
+parseBuildStatus "QUEUED" = pure BuildQueued
+parseBuildStatus "SUCCEEDED" = pure BuildSucceeded
+parseBuildStatus "FAILED" = pure BuildFailed
+parseBuildStatus "DEPENDENCY_FAILED" = pure BuildDepFailed
+parseBuildStatus "ABORTED" = pure BuildAborted
+parseBuildStatus "CANCELLED" = pure BuildCancelled
+parseBuildStatus "FAILED_WITH_OUTPUT" = pure BuildFailedWithOutput
+parseBuildStatus "TIMED_OUT" = pure BuildTimedOut
+parseBuildStatus "UNSUPPORTED_SYSTEM" = pure BuildUnsupportedSystem
+parseBuildStatus "LOG_LIMIT_EXCEEDED" = pure BuildLogLimitExceeded
+parseBuildStatus "NAR_SIZE_LIMIT_EXCEEDED" = pure BuildNarSizeLimitExceeded
+parseBuildStatus "NOT_DETERMINISTIC" = pure BuildNotDeterministic
+parseBuildStatus "UNKNOWN" = pure BuildUnknown
+parseBuildStatus e = fail (toString e)
+
+prettyBuildStatus :: BuildStatus -> Text
+prettyBuildStatus BuildQueued = "QUEUED"
+prettyBuildStatus BuildSucceeded = "SUCCEEDED"
+prettyBuildStatus BuildFailed = "FAILED"
+prettyBuildStatus BuildDepFailed = "DEPENDENCY_FAILED"
+prettyBuildStatus BuildAborted = "ABORTED"
+prettyBuildStatus BuildCancelled = "CANCELLED"
+prettyBuildStatus BuildFailedWithOutput = "FAILED_WITH_OUTPUT"
+prettyBuildStatus BuildTimedOut = "TIMED_OUT"
+prettyBuildStatus BuildUnsupportedSystem = "UNSUPPORTED_SYSTEM"
+prettyBuildStatus BuildLogLimitExceeded = "LOG_LIMIT_EXCEEDED"
+prettyBuildStatus BuildNarSizeLimitExceeded = "NAR_SIZE_LIMIT_EXCEEDED"
+prettyBuildStatus BuildNotDeterministic = "NOT_DETERMINISTIC"
+prettyBuildStatus BuildUnknown = "UNKNOWN"

@@ -2,6 +2,7 @@ module Main (main) where
 
 import Hydra.Pleco.Client
   ( BaseUrl (..),
+    BuildId (..),
     EvalId (..),
     JobsetSpec,
     PlecoClient,
@@ -13,9 +14,11 @@ import Hydra.Pleco.Client
     encodePretty,
     findEvals,
     findJobset,
+    getBuild,
     getEval,
     getHealth,
     getProject,
+    listBuilds,
     listJobsets,
     listProjects,
     mkPlecoClientEnv,
@@ -29,7 +32,7 @@ import Network.Wai.Handler.Warp (Port)
 import Options.Applicative (Parser, ParserInfo, ReadM)
 import Options.Applicative qualified as Opt
 import System.IO (hPutStrLn)
-import UnliftIO.Exception (Handler (Handler), catches)
+import UnliftIO.Exception (Handler (..), catches)
 
 data GlobalOpts = GlobalOpts
   { optUrl :: !BaseUrl,
@@ -50,6 +53,7 @@ data Command
   | CmdProjects ProjectsSubCommand
   | CmdJobsets JobsetsSubCommand
   | CmdEvals EvalsSubCommand
+  | CmdBuilds BuildsSubCommand
   deriving stock (Eq, Ord, Show)
 
 newtype EchoCmdOpts = EchoCmdOpts
@@ -70,6 +74,11 @@ data JobsetsSubCommand
 data EvalsSubCommand
   = CmdEvalsList JobsetSpec
   | CmdEvalsView EvalId
+  deriving stock (Eq, Ord, Show)
+
+data BuildsSubCommand
+  = CmdBuildsList EvalId
+  | CmdBuildsView BuildId
   deriving stock (Eq, Ord, Show)
 
 main :: IO ()
@@ -127,6 +136,7 @@ run opts@GlobalOpts {optCommand}
   | CmdProjects subCmd <- optCommand = runProjects subCmd opts
   | CmdJobsets subCmd <- optCommand = runJobsets subCmd opts
   | CmdEvals subCmd <- optCommand = runEvals subCmd opts
+  | CmdBuilds subCmd <- optCommand = runBuilds subCmd opts
 
 runHealth :: GlobalOpts -> IO ()
 runHealth = runClient' getHealth (Just "Server Health")
@@ -157,6 +167,12 @@ runEvals (CmdEvalsList jobset) = runClient' (findEvals jobset) Nothing
 runEvals (CmdEvalsView evalId) = runClient' (getEval evalId) (Just header)
   where
     header = "Eval #" <> show (unEvalId evalId)
+
+runBuilds :: BuildsSubCommand -> GlobalOpts -> IO ()
+runBuilds (CmdBuildsList evalId) = runClient' (listBuilds evalId) Nothing
+runBuilds (CmdBuildsView buildId) = runClient' (getBuild buildId) (Just header)
+  where
+    header = "Build #" <> show (unBuildId buildId)
 
 globalOpts :: OutputFormat -> ParserInfo GlobalOpts
 globalOpts defFormat =
@@ -209,6 +225,7 @@ parseCommand =
       <> Opt.command "project" projectsOpts
       <> Opt.command "jobset" jobsetsOpts
       <> Opt.command "eval" evalsOpts
+      <> Opt.command "builds" buildsOpts
 
 parseHealthCmd :: ParserInfo Command
 parseHealthCmd = Opt.info parseHealthOpt healthCmdInfo
@@ -325,3 +342,32 @@ parseEvalId =
   Opt.argument (EvalId <$> Opt.auto) $
     Opt.metavar "ID"
       <> Opt.help "Hydra jobset evaluation identifier"
+
+buildsOpts :: ParserInfo Command
+buildsOpts = Opt.info (CmdBuilds <$> parseBuildsCmd) buildsCmdInfo
+  where
+    buildsCmdInfo = Opt.progDesc "List of view Hydra builds"
+
+parseBuildsCmd :: Parser BuildsSubCommand
+parseBuildsCmd =
+  Opt.hsubparser $
+    Opt.command "list" parseBuildsListCmd
+      <> Opt.command "view" parseBuildsViewCmd
+
+parseBuildsListCmd :: ParserInfo BuildsSubCommand
+parseBuildsListCmd =
+  Opt.info (CmdBuildsList <$> parseEvalId) buildsListCmdInfo
+  where
+    buildsListCmdInfo = Opt.progDesc "List the builds of a Hydra eval"
+
+parseBuildsViewCmd :: ParserInfo BuildsSubCommand
+parseBuildsViewCmd =
+  Opt.info (CmdBuildsView <$> parseBuildId) buildsViewCmdInfo
+  where
+    buildsViewCmdInfo = Opt.progDesc "View a Hydra build"
+
+parseBuildId :: Parser BuildId
+parseBuildId =
+  Opt.argument (BuildId <$> Opt.auto) $
+    Opt.metavar "ID"
+      <> Opt.help "Hydra build identifier"

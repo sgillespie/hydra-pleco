@@ -12,7 +12,9 @@ module Hydra.Pleco.Client.Formatting
   ) where
 
 import Hydra.Pleco.Api
-  ( Eval (..),
+  ( Build (..),
+    BuildId (..),
+    Eval (..),
     EvalId (..),
     Health (..),
     Jobset (..),
@@ -22,6 +24,7 @@ import Hydra.Pleco.Api
   )
 
 import Data.Text qualified as Text
+import Hydra.Pleco.Api.Build (prettyBuildStatus)
 import System.Console.ANSI (ConsoleIntensity (..), SGR (..), Underlining (..), setSGRCode)
 import Text.Layout.Table
   ( ColSpec,
@@ -248,6 +251,55 @@ instance ToTable [Eval] where
         [ Text.show (unEvalId evId),
           maybe "0" Text.show evNumBuilds,
           maybe "0" Text.show evNumSucceeded
+        ]
+
+instance ToTable Build where
+  colSpecs _ = replicate 8 defColSpec'
+
+  headerSpec _ style =
+    titlesH'
+      [ HeaderCell style "Build ID",
+        HeaderCell style "Job",
+        HeaderCell style "Finished at",
+        HeaderCell style "Package Name",
+        HeaderCell style "Derivation Path",
+        HeaderCell style "System",
+        HeaderCell style "Status"
+      ]
+
+  rowGroups Build {..} =
+    [ Table.rowG [Text.show (unBuildId bldId)],
+      Table.rowG [bldJob],
+      Table.rowG [maybe "Never" Text.show bldFinishTime],
+      Table.rowG [fromMaybe "Never" bldPackageName],
+      Table.rowG [toText bldDrvPath],
+      Table.rowG [bldSystem],
+      Table.rowG [prettyBuildStatus bldStatus]
+    ]
+
+  tableOrientation _ = TTransposed
+instance ToTable [Build] where
+  colSpecs _ = replicate 7 defColSpec'
+
+  headerSpec _ style =
+    titlesH'
+      [ HeaderCell style "ID",
+        HeaderCell style "JOB",
+        HeaderCell style "FINISHED AT",
+        HeaderCell style "PACKAGE NAME",
+        HeaderCell style "SYSTEM",
+        HeaderCell style "STATUS"
+      ]
+
+  rowGroups builds =
+    builds <&> \Build {..} ->
+      Table.rowG
+        [ Text.show (unBuildId bldId),
+          bldJob,
+          maybe "NEVER" Text.show bldFinishTime,
+          fromMaybe "NEVER" bldPackageName,
+          bldSystem,
+          prettyBuildStatus bldStatus
         ]
 
 toTable
