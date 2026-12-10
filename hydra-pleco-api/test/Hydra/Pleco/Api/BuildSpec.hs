@@ -5,7 +5,7 @@ import Hydra.Pleco.Api.Gen qualified as Gen
 import Data.Aeson qualified as Aeson
 import Data.OpenApi.Schema.Validation (validateToJSON)
 import Hedgehog (forAll, (===))
-import Hydra.Pleco.Api.Build (parseBuildStatus, prettyBuildStatus)
+import Hydra.Pleco.Api.Build (BuildStatus, parseBuildStatus, prettyBuildStatus)
 import Test.Hspec (Spec, describe, it)
 import Test.Hspec.Hedgehog (hedgehog, tripping)
 
@@ -41,10 +41,12 @@ spec =
 
       it "fromJSON and parseBuild matches" $
         hedgehog $ do
-          build <- forAll Gen.buildStatus
-          let buildTxt = prettyBuildStatus build
+          buildStatus <- forAll Gen.buildStatus
+          let buildStatusTxt = prettyBuildStatus buildStatus
+              mkJsonString = ("\"" <>) . (<> "\"")
 
-          parseBuildStatus buildTxt === Aeson.eitherDecode (encodeUtf8 buildTxt)
+          parseBuildStatus buildStatusTxt
+            === Aeson.eitherDecode (encodeUtf8 $ mkJsonString buildStatusTxt)
 
       it "toJSON and toEncoding matches" $
         hedgehog $ do
